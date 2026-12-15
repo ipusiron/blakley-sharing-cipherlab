@@ -1735,7 +1735,9 @@
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? points.length - 1
         : (index + (event.key === 'ArrowDown' ? 1 : -1) + points.length) % points.length;
       state.compareCandidate = points[next][0]; render();
-      $('compare-pick-' + state.compareCandidate).focus({ preventScroll: true });
+      const target = $('compare-pick-' + state.compareCandidate);
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     $('compare-lesson').addEventListener('click', () => {
       $('help-dialog').showModal();

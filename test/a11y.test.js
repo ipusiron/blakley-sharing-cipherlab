@@ -56,3 +56,23 @@ test('C: the theory-8 button names the dialog it opens and looks like navigation
   for (const language of ['ja', 'en']) assert.ok(M[language].compareLesson.includes(M[language].help), language);
   assert.match(read('style.css'), /\.nav-button::after \{[^}]*content: "→"/);
 });
+
+test('keyboard navigation brings the focused comparison row into view after redrawing', () => {
+  const handler = app.slice(app.indexOf("$('compare-rows').addEventListener('keydown'"), app.indexOf("$('compare-lesson').addEventListener"));
+  let keydown;
+  const state = {};
+  const visits = [];
+  const rows = { addEventListener(name, fn) { if (name === 'keydown') keydown = fn; } };
+  vm.runInNewContext(handler, {
+    comparePoints: () => [[0], [1], [2]], state, render() {},
+    $: id => id === 'compare-rows' ? rows : {
+      focus() { visits.push('focus:' + id); },
+      scrollIntoView(options) { visits.push('show:' + id + ':' + options.block); }
+    }
+  });
+  for (const [key, from, to] of [['End', 0, 2], ['ArrowDown', 2, 0], ['ArrowUp', 0, 2], ['Home', 2, 0]]) {
+    keydown({ key, target: { closest: () => ({ dataset: { compareCandidate: String(from) } }) }, preventDefault() {} });
+    assert.equal(state.compareCandidate, to);
+    assert.deepEqual(visits.splice(0), ['focus:compare-pick-' + to, 'show:compare-pick-' + to + ':nearest']);
+  }
+});

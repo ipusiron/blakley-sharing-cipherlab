@@ -300,6 +300,7 @@ details details { margin: .5rem 0; }
 
 .compare-layout { display: grid; gap: 1rem; min-width: 0; }
 .compare-layout > section { min-width: 0; }
+#compare-rows button { scroll-margin-block: .5rem; }
 .compare-layout h4 { margin: .5rem 0; color: var(--accent); }
 .compare-poly-context { fill: var(--muted); opacity: .24; }
 .compare-poly-point { fill: var(--accent); }
